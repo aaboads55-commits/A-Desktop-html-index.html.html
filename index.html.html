@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>منصة الربح</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+padding:20px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:#1e293b;
+padding:20px;
+border-radius:20px;
+}
+
+h1,h2{
+text-align:center;
+color:#38bdf8;
+}
+
+input,button,select{
+width:100%;
+padding:12px;
+margin:5px 0;
+border:none;
+border-radius:10px;
+font-size:16px;
+}
+
+button{
+background:#38bdf8;
+color:white;
+cursor:pointer;
+}
+
+.box{
+background:#334155;
+padding:15px;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+.task{
+background:#475569;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.red{
+color:#f87171;
+text-align:center;
+}
+
+.green{
+color:#4ade80;
+text-align:center;
+}
+
+hr{
+border:1px solid #334155;
+margin:15px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>منصة المهام</h1>
+
+<input id="name" placeholder="اسم المستخدم">
+
+<select id="plan">
+<option value="100">باقة 100</option>
+<option value="300">باقة 300</option>
+<option value="500">باقة 500</option>
+</select>
+
+<button onclick="register()">تسجيل</button>
+
+<hr>
+
+<div class="box">
+
+<p>الاسم: <span id="username">---</span></p>
+<p>النقاط: <span id="points">0</span></p>
+<p>الرصيد: <span id="money">0</span></p>
+<p>الحد اليومي: <span id="limit">0</span></p>
+
+</div>
+
+<div class="task">
+مهمة +20
+<button onclick="task(20)">تنفيذ</button>
+</div>
+
+<div class="task">
+مهمة +30
+<button onclick="task(30)">تنفيذ</button>
+</div>
+
+<div class="task">
+مهمة +50
+<button onclick="task(50)">تنفيذ</button>
+</div>
+
+<p class="red" id="msg"></p>
+
+<hr>
+
+<h2>سحب الأرباح</h2>
+
+<input id="wallet" placeholder="رقم المحفظة">
+
+<button onclick="withdraw()">طلب سحب</button>
+
+<p class="green">هيجيلك طلب على واتساب</p>
+
+</div>
+
+<script>
+
+let today = new Date().toLocaleDateString();
+
+if(localStorage.getItem("day") !== today){
+localStorage.setItem("daily",0);
+localStorage.setItem("day",today);
+}
+
+/* تسجيل */
+function register(){
+
+let name = document.getElementById("name").value;
+let plan = document.getElementById("plan").value;
+
+if(name === ""){
+alert("اكتب الاسم");
+return;
+}
+
+let user = {
+name:name,
+plan:Number(plan),
+points:0,
+money:0
+};
+
+localStorage.setItem("user",JSON.stringify(user));
+
+show();
+
+}
+
+/* عرض */
+function show(){
+
+let user = JSON.parse(localStorage.getItem("user"));
+
+if(!user) return;
+
+document.getElementById("username").innerText = user.name;
+document.getElementById("points").innerText = user.points;
+document.getElementById("money").innerText = user.money;
+document.getElementById("limit").innerText = user.plan;
+
+}
+
+/* المهام */
+function task(val){
+
+let user = JSON.parse(localStorage.getItem("user"));
+let daily = Number(localStorage.getItem("daily")) || 0;
+
+if(daily >= user.plan){
+alert("خلصت الحد اليومي");
+return;
+}
+
+if(daily + val > user.plan){
+val = user.plan - daily;
+}
+
+user.points += val;
+user.money += val / 10;
+daily += val;
+
+localStorage.setItem("user",JSON.stringify(user));
+localStorage.setItem("daily",daily);
+
+show();
+
+}
+
+/* سحب واتساب (مُثبت على رقمك) */
+function withdraw(){
+
+let wallet = document.getElementById("wallet").value;
+let user = JSON.parse(localStorage.getItem("user"));
+
+if(wallet === ""){
+alert("اكتب رقم المحفظة");
+return;
+}
+
+if(user.money < 50){
+alert("الحد الأدنى للسحب 50 جنيه");
+return;
+}
+
+/* رقم الأدمن بتاعك */
+let adminNumber = "201200950523";
+
+let message =
+"🔥 طلب سحب جديد%0A" +
+"👤 الاسم: " + user.name + "%0A" +
+"💰 المبلغ: " + user.money + "%0A" +
+"📱 المحفظة: " + wallet;
+
+/* فتح واتساب */
+window.open(
+"https://api.whatsapp.com/send?phone=" +
+adminNumber +
+"&text=" +
+message,
+"_blank"
+);
+
+alert("تم إرسال الطلب على واتساب");
+
+}
+
+show();
+
+</script>
+
+</body>
+</html>
